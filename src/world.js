@@ -42,6 +42,7 @@ function doorOffset(loc) {
 export function buildWorld(scene) {
   const colliders = []; // { minX, maxX, minZ, maxZ }
   const entrances = []; // { id, name, url, x, z, faceX, faceZ }
+  const obstacles = []; // meshes the third-person camera should not clip through
 
   // Ground
   const groundGeo = new THREE.PlaneGeometry(CITY_HALF_SIZE * 2 + 20, CITY_HALF_SIZE * 2 + 20);
@@ -87,6 +88,7 @@ export function buildWorld(scene) {
     const mesh = new THREE.Mesh(geo, wallMat);
     mesh.position.set(w.x, wallHeight / 2, w.z);
     scene.add(mesh);
+    obstacles.push(mesh);
     colliders.push({
       minX: w.x - w.w / 2, maxX: w.x + w.w / 2,
       minZ: w.z - w.d / 2, maxZ: w.z + w.d / 2,
@@ -102,6 +104,7 @@ export function buildWorld(scene) {
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     scene.add(mesh);
+    obstacles.push(mesh);
 
     // Flat roof trim
     const roofGeo = new THREE.BoxGeometry(loc.width + 0.4, 0.4, loc.depth + 0.4);
@@ -163,6 +166,7 @@ export function buildWorld(scene) {
     const leaves = new THREE.Mesh(new THREE.ConeGeometry(1.6, 3, 8), leavesMat);
     leaves.position.set(x, 3.5, z);
     scene.add(leaves);
+    obstacles.push(trunk, leaves);
     colliders.push({ minX: x - 0.4, maxX: x + 0.4, minZ: z - 0.4, maxZ: z + 0.4 });
   }
 
@@ -182,5 +186,5 @@ export function buildWorld(scene) {
   scene.background = new THREE.Color(0x8fd0ff);
   scene.fog = new THREE.Fog(0x8fd0ff, 60, 160);
 
-  return { colliders, entrances, bounds: CITY_HALF_SIZE - wallThickness };
+  return { colliders, entrances, obstacles, bounds: CITY_HALF_SIZE - wallThickness };
 }

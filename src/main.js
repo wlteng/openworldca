@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import './style.css';
 import { buildWorld } from './world.js';
+import { createCharacter } from './character.js';
 import { Player } from './player.js';
 import { Interaction } from './interaction.js';
 import { UI } from './ui.js';
@@ -21,18 +22,21 @@ const camera = new THREE.PerspectiveCamera(
   500,
 );
 
-const { colliders, entrances, bounds } = buildWorld(scene);
-const player = new Player(camera, renderer.domElement, colliders, bounds);
+const { colliders, entrances, obstacles, bounds } = buildWorld(scene);
+const characterRig = createCharacter();
+scene.add(characterRig.group);
+
+const player = new Player(camera, renderer.domElement, colliders, bounds, obstacles, characterRig);
 scene.add(camera);
 
 const uiRoot = document.createElement('div');
 uiRoot.id = 'ui-root';
 app.appendChild(uiRoot);
-const ui = new UI(uiRoot, () => player.controls.lock());
+const ui = new UI(uiRoot, () => player.lock());
 const interaction = new Interaction(entrances, ui);
 
-player.controls.addEventListener('lock', () => ui.hideOverlay());
-player.controls.addEventListener('unlock', () => ui.showOverlay('Paused'));
+player.onLock(() => ui.hideOverlay());
+player.onUnlock(() => ui.showOverlay('Paused'));
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
