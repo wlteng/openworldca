@@ -93,7 +93,7 @@ export class Player {
   _onMouseMove(e) {
     if (!this.isLocked) return;
     this.theta -= e.movementX * MOUSE_SENSITIVITY;
-    this.phi += e.movementY * MOUSE_SENSITIVITY;
+    this.phi -= e.movementY * MOUSE_SENSITIVITY;
     this.phi = Math.max(MIN_PHI, Math.min(MAX_PHI, this.phi));
   }
 
