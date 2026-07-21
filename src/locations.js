@@ -80,6 +80,7 @@ export const LOCATIONS = [
     id: 'hotel',
     name: 'Skyline Hotel',
     kind: 'shop',
+    style: 'hotel',
     x: 0, z: 34, width: 16, depth: 12, height: 20,
     color: 0x6d6875,
     door: 'north',

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { LOCATIONS } from './locations.js';
+import { buildHotel } from './buildings/hotel.js';
 
 const CITY_HALF_SIZE = 60; // outer wall boundary (meters from center)
 const ROAD_WIDTH = 8;
@@ -97,23 +98,28 @@ export function buildWorld(scene) {
 
   // Buildings
   for (const loc of LOCATIONS) {
-    const geo = new THREE.BoxGeometry(loc.width, loc.height, loc.depth);
-    const mat = new THREE.MeshLambertMaterial({ color: loc.color });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.position.set(loc.x, loc.height / 2, loc.z);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    scene.add(mesh);
-    obstacles.push(mesh);
-
-    // Flat roof trim
-    const roofGeo = new THREE.BoxGeometry(loc.width + 0.4, 0.4, loc.depth + 0.4);
-    const roofMat = new THREE.MeshLambertMaterial({ color: 0x222222 });
-    const roof = new THREE.Mesh(roofGeo, roofMat);
-    roof.position.set(loc.x, loc.height + 0.2, loc.z);
-    scene.add(roof);
-
     const { dx, dz } = doorOffset(loc);
+
+    if (loc.style === 'hotel') {
+      buildHotel(scene, loc, dx, dz, obstacles);
+    } else {
+      const geo = new THREE.BoxGeometry(loc.width, loc.height, loc.depth);
+      const mat = new THREE.MeshLambertMaterial({ color: loc.color });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(loc.x, loc.height / 2, loc.z);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      scene.add(mesh);
+      obstacles.push(mesh);
+
+      // Flat roof trim
+      const roofGeo = new THREE.BoxGeometry(loc.width + 0.4, 0.4, loc.depth + 0.4);
+      const roofMat = new THREE.MeshLambertMaterial({ color: 0x222222 });
+      const roof = new THREE.Mesh(roofGeo, roofMat);
+      roof.position.set(loc.x, loc.height + 0.2, loc.z);
+      scene.add(roof);
+    }
+
     // Door marker on the building face
     const doorW = Math.min(2.4, loc.width * 0.4, loc.depth * 0.4);
     const doorH = 2.6;
